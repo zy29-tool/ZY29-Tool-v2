@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZY29 TOOL // CYBER OCEAN PREDICTION MATRIX v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #010812;
+    --bg-deep: #021428;
+    --bg-panel: rgba(3, 21, 44, 0.85);
+    --bg-card: rgba(4, 28, 56, 0.82);
+    --border-dim: rgba(0, 212, 255, 0.28);
+    --border-bright: #00e5ff;
+    --cyan: #00e5ff;
+    --ocean: #0088ff;
+    --aqua: #00ffc8;
+    --gold: #ffbe0b;
+    --tai: #00f5d4;
+    --tai-glow: rgba(0, 245, 212, 0.45);
+    --xiu: #3a86ff;
+    --xiu-glow: rgba(58, 134, 255, 0.5);
+    --win: #00ff9d;
+    --lose: #ff2e63;
+    --warn: #ffb703;
+    --text-main: #e6f7ff;
+    --text-sub: #7fb8d8;
+    --text-muted: #457799;
+    --clip-lg: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    --clip-md: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    --clip-sm: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: 'Chakra Petch', sans-serif;
+    overflow-x: hidden;
+  }
+
+  #oceanCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .cyber-scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(0, 229, 255, 0.03) 50%, rgba(0, 0, 0, 0.16) 50%),
+      radial-gradient(circle at 50% 0%, rgba(0, 162, 255, 0.14), transparent 65%);
+    background-size: 100% 4px, 100% 100%;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 16px 20px 52px;
+  }
+
+  /* ================= HEADER ================= */
+  .top-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    clip-path: var(--clip-lg);
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.18), inset 0 0 22px rgba(0, 136, 255, 0.14);
+    backdrop-filter: blur(10px);
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .top-header::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 140px; height: 3px;
+    background: linear-gradient(90deg, var(--aqua), var(--cyan), transparent);
+  }
+
+  .brand-zone {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  .brand-emblem {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #003566, #0096c7);
+    border: 2px solid var(--cyan);
+    clip-path: var(--clip-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 17px; color: #fff;
+    text-shadow: 0 0 12px var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+  }
+
+  .brand-title h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px; font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(90deg, #ffffff 0%, #00e5ff 55%, #00ffc8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+
+  .brand-title .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-sub);
+    letter-spacing: 1.6px; text-transform: uppercase;
+  }
+
+  .header-metrics {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+
+  .hud-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px;
+    background: rgba(1, 16, 35, 0.9);
+    border: 1px solid var(--border-dim);
+    clip-path: var(--clip-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .hud-chip .dot {
+    width: 8px; height: 8px;
+    background: var(--win);
+    box-shadow: 0 0 10px var(--win);
+    animation: pulseDot 1.4s infinite;
+  }
+
+  .hud-chip.warn-time { border-color: var(--lose); color: #ff9bb3; }
+  .hud-chip.warn-time .dot { background: var(--lose); box-shadow: 0 0 10px var(--lose); }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ================= BUTTONS ================= */
+  .cyber-btn {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700; font-size: 12px; letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(0, 58, 108, 0.45);
+    border: 1px solid var(--cyan);
+    padding: 8px 13px;
+    clip-path: var(--clip-sm);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cyber-btn:hover { background: var(--cyan); color: #011020; box-shadow: 0 0 18px rgba(0, 229, 255, 0.55); }
+  .cyber-btn.primary { background: linear-gradient(135deg, #0077cc, #00c4ff); color: #00101e; border-color: #80f9ff; }
+  .cyber-btn.primary:hover { filter: brightness(1.14); box-shadow: 0 0 22px rgba(0, 229, 255, 0.65); }
+  .cyber-btn.success { color: var(--win); border-color: var(--win); background: rgba(0, 255, 157, 0.12); }
+  .cyber-btn.success:hover { background: var(--win); color: #01140d; }
+  .cyber-btn.danger { color: var(--lose); border-color: var(--lose); background: rgba(255, 46, 99, 0.14); }
+  .cyber-btn.danger:hover { background: var(--lose); color: #fff; }
+  .cyber-btn.active { background: var(--cyan); color: #011020; box-shadow: 0 0 16px rgba(0, 229, 255, 0.5); }
+
+  /* ================= HUB TOOLBAR & GRID ================= */
+  .hub-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px; padding: 12px 16px;
+    background: rgba(2, 20, 42, 0.82);
+    border: 1px solid var(--border-dim);
+    clip-path: var(--clip-md);
+  }
+
+  .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .search-box {
+    display: flex; align-items: center;
+    background: rgba(1, 12, 26, 0.92);
+    border: 1px solid var(--border-dim);
+    clip-path: var(--clip-sm);
+    padding: 0 12px; min-width: 245px;
+  }
+  .search-box input {
+    background: transparent; border: none; outline: none;
+    color: var(--text-main); font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; padding: 8px 6px; width: 100%;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+    gap: 16px;
+  }
+
+  .game-card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid rgba(0, 229, 255, 0.32);
+    clip-path: var(--clip-lg);
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex; flex-direction: column; gap: 12px;
+    backdrop-filter: blur(8px);
+  }
+  .game-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--card-accent, var(--cyan)), transparent 85%);
+  }
+  .game-card::after {
+    content: ""; position: absolute; bottom: 6px; right: 6px;
+    width: 11px; height: 11px;
+    border-right: 2px solid var(--card-accent, var(--cyan));
+    border-bottom: 2px solid var(--card-accent, var(--cyan));
+    opacity: 0.7;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--cyan);
+    box-shadow: 0 10px 28px rgba(0, 174, 255, 0.3), inset 0 0 18px rgba(0, 229, 255, 0.14);
+    background: rgba(6, 40, 78, 0.92);
+  }
+
+  .card-top { display: flex; align-items: center; gap: 13px; }
+
+  .logo-frame {
+    width: 60px; height: 60px; flex-shrink: 0;
+    background: linear-gradient(145deg, rgba(1, 18, 38, 0.96), rgba(0, 58, 112, 0.68));
+    border: 1px solid var(--card-accent, var(--cyan));
+    clip-path: var(--clip-sm);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 4px;
+    box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.22);
+  }
+  .logo-frame img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.45));
+  }
+
+  .card-info { flex: 1; min-width: 0; }
+  .card-node-id {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--card-accent, var(--cyan)); letter-spacing: 1.2px;
+    display: flex; justify-content: space-between; margin-bottom: 2px;
+  }
+  .card-title {
+    font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 800;
+    color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-subtitle { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    padding: 3px 7px;
+    border: 1px solid rgba(0, 229, 255, 0.34);
+    background: rgba(0, 38, 76, 0.75);
+    color: var(--cyan); text-transform: uppercase;
+  }
+  .tag-pill.port { border-color: rgba(255, 190, 11, 0.45); color: var(--gold); }
+  .tag-pill.winrate { border-color: rgba(0, 255, 157, 0.5); color: var(--win); }
+
+  .card-footer {
+    margin-top: auto; padding-top: 10px;
+    border-top: 1px dashed rgba(0, 229, 255, 0.22);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-sub);
+  }
+  .card-enter { color: var(--cyan); font-weight: 700; letter-spacing: 1px; }
+
+  /* ================= DETAIL VIEW ================= */
+  .hidden { display: none !important; }
+
+  .detail-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 18px;
+    background: var(--bg-panel); border: 1px solid var(--border-bright);
+    clip-path: var(--clip-md); margin-bottom: 16px;
+  }
+
+  .detail-game-id { display: flex; align-items: center; gap: 14px; }
+  .detail-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .cyber-select, .cyber-input {
+    background: rgba(1, 15, 34, 0.95);
+    color: var(--text-main);
+    border: 1px solid var(--border-dim);
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; outline: none;
+    clip-path: var(--clip-sm);
+  }
+  .cyber-select:focus, .cyber-input:focus { border-color: var(--cyan); }
+
+  .alert-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .cyber-alert {
+    padding: 10px 16px; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700;
+    clip-path: var(--clip-sm); border-left: 4px solid;
+  }
+  .cyber-alert.danger { background: rgba(255, 46, 99, 0.18); border-color: var(--lose); color: #ff9db5; }
+  .cyber-alert.warning { background: rgba(255, 183, 3, 0.15); border-color: var(--warn); color: #ffe08a; }
+
+  .analyzer-grid {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px;
+  }
+  @media (max-width: 980px) { .analyzer-grid { grid-template-columns: 1fr; } }
+
+  .cyber-panel {
+    background: var(--bg-panel); border: 1px solid var(--border-dim);
+    clip-path: var(--clip-lg); padding: 18px; backdrop-filter: blur(10px);
+  }
+  .cyber-panel.highlight { border-color: var(--cyan); box-shadow: 0 0 26px rgba(0, 174, 255, 0.2); }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding-bottom: 10px; margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.24);
+  }
+  .panel-title {
+    font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 800;
+    letter-spacing: 1.7px; color: var(--cyan); text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::before {
+    content: ""; width: 10px; height: 10px; background: var(--cyan);
+    display: inline-block; box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .predict-hero {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 16px;
+  }
+  @media (max-width: 680px) { .predict-hero { grid-template-columns: 1fr; } }
+
+  .verdict-box {
+    background: linear-gradient(155deg, rgba(1, 20, 44, 0.96), rgba(0, 56, 102, 0.68));
+    border: 2px solid var(--cyan); clip-path: var(--clip-md);
+    padding: 18px 16px; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .verdict-box.is-tai { border-color: var(--tai); box-shadow: inset 0 0 32px rgba(0, 245, 212, 0.2), 0 0 22px rgba(0, 245, 212, 0.26); }
+  .verdict-box.is-xiu { border-color: var(--xiu); box-shadow: inset 0 0 32px rgba(58, 134, 255, 0.24), 0 0 22px rgba(58, 134, 255, 0.3); }
+  .verdict-box.is-skip { border-color: var(--warn); box-shadow: inset 0 0 28px rgba(255, 183, 3, 0.2); }
+
+  .verdict-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--text-sub); margin-bottom: 6px; }
+  .verdict-side { font-family: 'Orbitron', sans-serif; font-size: 42px; font-weight: 900; letter-spacing: 4px; line-height: 1; margin-bottom: 10px; }
+  .verdict-box.is-tai .verdict-side { color: var(--tai); text-shadow: 0 0 22px var(--tai-glow); }
+  .verdict-box.is-xiu .verdict-side { color: #72b3ff; text-shadow: 0 0 22px var(--xiu-glow); }
+  .verdict-box.is-skip .verdict-side { color: var(--warn); font-size: 30px; }
+
+  .official-3line {
+    background: rgba(1, 13, 28, 0.95); border: 1px solid rgba(0, 229, 255, 0.42);
+    clip-path: var(--clip-sm); padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .official-3line .tag-head {
+    font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px;
+    border-bottom: 1px dashed rgba(0, 229, 255, 0.22); padding-bottom: 5px;
+  }
+  .official-3line .line-item { font-size: 15px; font-weight: 800; color: #fff; }
+  .official-3line .line-item.c-tai { color: var(--tai); }
+  .official-3line .line-item.c-xiu { color: #72b3ff; }
+  .official-3line .line-item.c-conf { color: var(--gold); }
+  .official-3line .line-item.c-cap { color: var(--win); }
+
+  .ratio-wrapper {
+    background: rgba(1, 15, 32, 0.88); border: 1px solid var(--border-dim);
+    padding: 14px 16px; clip-path: var(--clip-sm); margin-bottom: 14px;
+  }
+  .ratio-labels { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-family: 'Orbitron', sans-serif; }
+  .ratio-tai { color: var(--tai); font-size: 16px; font-weight: 800; }
+  .ratio-xiu { color: #72b3ff; font-size: 16px; font-weight: 800; }
+  .ratio-mid { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-sub); }
+  .ratio-bar { width: 100%; height: 22px; background: #021124; border: 1px solid rgba(0, 229, 255, 0.35); display: flex; overflow: hidden; position: relative; }
+  .ratio-fill-tai { height: 100%; background: linear-gradient(90deg, #008b74, #00f5d4); box-shadow: 0 0 16px rgba(0, 245, 212, 0.6); transition: width 0.5s ease; }
+  .ratio-fill-xiu { height: 100%; background: linear-gradient(90deg, #1d5fd6, #4ea3ff); box-shadow: 0 0 16px rgba(58, 134, 255, 0.6); transition: width 0.5s ease; }
+  .ratio-center-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.65); z-index: 2; }
+
+  .formula-log { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; padding-right: 4px; }
+  .formula-rule {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    padding: 7px 10px; background: rgba(2, 23, 48, 0.88);
+    border-left: 3px solid var(--cyan); color: var(--text-main);
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  .formula-rule.rule-override { border-left-color: var(--gold); }
+  .formula-rule.rule-tai { border-left-color: var(--tai); }
+  .formula-rule.rule-xiu { border-left-color: var(--xiu); }
+  .formula-rule.rule-skip { border-left-color: var(--lose); }
+  .formula-rule .r-badge { font-weight: 800; white-space: nowrap; }
+
+  /* ================= STATS PANEL ================= */
+  .stats-top { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+  .gauge-wrap { width: 112px; height: 112px; position: relative; flex-shrink: 0; }
+  .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; }
+  .gauge-pct { font-size: 22px; font-weight: 900; color: var(--win); text-shadow: 0 0 12px rgba(0, 255, 157, 0.45); }
+  .gauge-lbl { font-size: 9px; color: var(--text-sub); letter-spacing: 1px; }
+
+  .kpi-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi-box { background: rgba(1, 16, 36, 0.92); border: 1px solid var(--border-dim); clip-path: var(--clip-sm); padding: 9px 10px; }
+  .kpi-box .k-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-sub); text-transform: uppercase; }
+  .kpi-box .k-val { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .k-val.win { color: var(--win); }
+  .k-val.lose { color: var(--lose); }
+  .k-val.cyan { color: var(--cyan); }
+  .k-val.gold { color: var(--gold); }
+
+  .road-section { background: rgba(1, 14, 30, 0.9); border: 1px solid var(--border-dim); padding: 10px 12px; clip-path: var(--clip-sm); margin-bottom: 12px; }
+  .road-title { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-sub); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .road-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bead {
+    width: 30px; height: 30px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 11px; line-height: 1; border: 1px solid;
+  }
+  .bead.tai { background: rgba(0, 245, 212, 0.16); border-color: var(--tai); color: var(--tai); }
+  .bead.xiu { background: rgba(58, 134, 255, 0.2); border-color: var(--xiu); color: #8cc2ff; }
+  .bead small { font-size: 8px; opacity: 0.85; }
+
+  .wl-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wl-pill { width: 22px; height: 20px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; }
+  .wl-pill.W { background: rgba(0, 255, 157, 0.2); border: 1px solid var(--win); color: var(--win); }
+  .wl-pill.L { background: rgba(255, 46, 99, 0.22); border: 1px solid var(--lose); color: #ff8aa8; }
+  .wl-pill.S { background: rgba(255, 183, 3, 0.18); border: 1px solid var(--warn); color: var(--warn); }
+
+  /* ================= MANUAL INPUT & CAPTURE ROAD ================= */
+  .manual-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 16px; background: rgba(2, 22, 46, 0.9);
+    border: 1px solid var(--border-dim); clip-path: var(--clip-md); margin-bottom: 16px;
+  }
+  .manual-bar .m-label { font-family: 'Orbitron', sans-serif; font-size: 11px; color: var(--cyan); letter-spacing: 1.2px; }
+  .dice-input { width: 58px; text-align: center; font-weight: 800; }
+
+  /* ================= HISTORY TABLE ================= */
+  .table-wrap { overflow-x: auto; }
+  table.cyber-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+  table.cyber-table th {
+    text-align: left; padding: 10px 12px; background: rgba(0, 56, 108, 0.65);
+    color: var(--cyan); font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    border-bottom: 2px solid var(--cyan); white-space: nowrap;
+  }
+  table.cyber-table td { padding: 10px 12px; border-bottom: 1px solid rgba(0, 229, 255, 0.14); vertical-align: middle; white-space: nowrap; }
+  table.cyber-table tbody tr:hover { background: rgba(0, 174, 255, 0.1); }
+
+  .dice-group { display: inline-flex; gap: 5px; }
+  .die-cube {
+    width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+    background: #021730; border: 1px solid var(--cyan); color: #fff; font-weight: 800; font-size: 12px;
+  }
+
+  .badge-side { display: inline-block; padding: 3px 9px; font-weight: 800; font-size: 11px; letter-spacing: 1px; border: 1px solid; }
+  .badge-side.TAI { color: var(--tai); border-color: var(--tai); background: rgba(0, 245, 212, 0.14); }
+  .badge-side.XIU { color: #7eb8ff; border-color: var(--xiu); background: rgba(58, 134, 255, 0.18); }
+  .badge-side.SKIP { color: var(--warn); border-color: var(--warn); background: rgba(255, 183, 3, 0.15); }
+
+  .badge-status { display: inline-block; padding: 3px 10px; font-weight: 800; font-size: 11px; letter-spacing: 1px; clip-path: var(--clip-sm); }
+  .badge-status.WIN { background: rgba(0, 255, 157, 0.2); border: 1px solid var(--win); color: var(--win); }
+  .badge-status.LOSE { background: rgba(255, 46, 99, 0.22); border: 1px solid var(--lose); color: #ff8aa8; }
+  .badge-status.SKIP { background: rgba(255, 183, 3, 0.18); border: 1px solid var(--warn); color: var(--warn); }
+  .badge-status.INIT { background: rgba(127, 184, 216, 0.14); border: 1px solid var(--text-muted); color: var(--text-sub); }
+
+  .api-log-box {
+    margin-top: 12px; background: #010b18; border: 1px solid var(--border-dim);
+    padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: #7de8ff; max-height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  }
+
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 8, 20, 0.84);
+    backdrop-filter: blur(6px); z-index: 99;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    width: 100%; max-width: 580px; background: #03172e;
+    border: 2px solid var(--cyan); clip-path: var(--clip-lg);
+    padding: 20px; box-shadow: 0 0 40px rgba(0, 229, 255, 0.32);
+  }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan); margin-bottom: 5px; text-transform: uppercase; }
+  .form-row input, .form-row textarea { width: 100%; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #010c1a; }
+  ::-webkit-scrollbar-thumb { background: #007ea7; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+</style>
+</head>
+<body>
+
+<canvas id="oceanCanvas"></canvas>
+<div class="cyber-scanlines"></div>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="top-header">
+    <div class="brand-zone" onclick="goHome()">
+      <div class="brand-emblem">Z29</div>
+      <div class="brand-title">
+        <h1>ZY29 TOOL</h1>
+        <div class="sub">CYBER OCEAN // HỆ THỐNG PHÂN TÍCH &amp; DỰ ĐOÁN CẦU</div>
+      </div>
+    </div>
+
+    <div class="header-metrics">
+      <div class="hud-chip" id="clockChip">
+        <span class="dot"></span>
+        <span id="liveClock">--:--:--</span>
+      </div>
+      <div class="hud-chip">
+        <span>CỔNG GAME:</span>
+        <strong style="color:var(--cyan)" id="totalGamesBadge">32</strong>
+      </div>
+      <div class="hud-chip">
+        <span>WIN RATE CHUNG:</span>
+        <strong style="color:var(--win)" id="globalWinRate">--%</strong>
+      </div>
+      <button class="cyber-btn" onclick="openSettingsModal()">⚙ CẤU HÌNH API / PROXY</button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: GAME HUB ==================== -->
+  <section id="hubView">
+    <div class="hub-toolbar">
+      <div class="filter-tabs" id="filterTabs">
+        <button class="cyber-btn active" data-cat="ALL">TẤT CẢ (32)</button>
+        <button class="cyber-btn" data-cat="TX">TÀI XỈU / MD5</button>
+        <button class="cyber-btn" data-cat="XDSB">XÓC ĐĨA / SICBO</button>
+        <button class="cyber-btn" data-cat="BCR">BACCARAT</button>
+        <button class="cyber-btn" data-cat="OTHER">AVIATOR / KHÁC</button>
+      </div>
+      <div class="search-box">
+        <span style="color:var(--cyan);margin-right:6px;">⌕</span>
+        <input type="text" id="gameSearch" placeholder="Tìm cổng game, port..." oninput="renderHub()" />
+      </div>
+    </div>
+
+    <div class="game-grid" id="gameGrid"></div>
+  </section>
+
+  <!-- ==================== VIEW 2: GAME DETAIL ANALYZER ==================== -->
+  <section id="detailView" class="hidden">
+    <div class="detail-topbar">
+      <div class="detail-game-id">
+        <button class="cyber-btn" onclick="goHome()">◀ HUB</button>
+        <div class="logo-frame" style="width:52px;height:52px;" id="detailLogoBox"></div>
+        <div>
+          <div style="font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:#fff;" id="detailTitle">SUNWIN</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-sub);" id="detailMeta">PORT 3001 // API READY</div>
+        </div>
+      </div>
+
+      <div class="detail-controls">
+        <select class="cyber-select" id="endpointSelect" onchange="onEndpointChange()"></select>
+        <button class="cyber-btn success" id="btnAutoPoll" onclick="togglePolling()">▶ AUTO LIVE (3S)</button>
+        <button class="cyber-btn primary" onclick="fetchLiveOnce()">⟳ QUÉT API</button>
+        <button class="cyber-btn" onclick="openBatchModal()">📋 CHỤP CẦU (TAY 1)</button>
+        <button class="cyber-btn" onclick="simulateNextRound()">🎲 MÔ PHỎNG</button>
+        <button class="cyber-btn" onclick="openGameConfigModal()">🖼 ĐỔI LOGO</button>
+        <button class="cyber-btn danger" onclick="clearCurrentHistory()">✕ XÓA LỊCH SỬ</button>
+      </div>
+    </div>
+
+    <div class="alert-stack" id="alertStack"></div>
+
+    <div class="analyzer-grid">
+      <!-- LEFT: PREDICTION PANEL -->
+      <div class="cyber-panel highlight">
+        <div class="panel-header">
+          <div class="panel-title">DỰ ĐOÁN ZY29 ENGINE (PHIÊN TIẾP THEO)</div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);" id="nextSessionTag">PHIÊN #---</span>
+        </div>
+
+        <div class="predict-hero">
+          <div class="verdict-box" id="verdictBox">
+            <div class="verdict-label">KẾT LUẬN TỪ TOOL</div>
+            <div class="verdict-side" id="verdictSide">---</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-sub);" id="verdictSub">Đang chờ dữ liệu cầu...</div>
+          </div>
+
+          <div class="official-3line">
+            <div class="tag-head">OUTPUT CHUẨN 3 DÒNG // CONGTHUC.TXT</div>
+            <div class="line-item" id="outLine1">Phiên này đi ---</div>
+            <div class="line-item c-conf" id="outLine2">Độ tin cậy: --%</div>
+            <div class="line-item c-cap" id="outLine3">Đi --% vốn</div>
+          </div>
+        </div>
+
+        <div class="ratio-wrapper">
+          <div class="ratio-labels">
+            <span class="ratio-tai">TÀI: <span id="taiPctText">50%</span></span>
+            <span class="ratio-mid" id="leanStatusText">CÂN BẰNG</span>
+            <span class="ratio-xiu">XỈU: <span id="xiuPctText">50%</span></span>
+          </div>
+          <div class="ratio-bar">
+            <div class="ratio-fill-tai" id="taiBarFill" style="width:50%;"></div>
+            <div class="ratio-fill-xiu" id="xiuBarFill" style="width:50%;"></div>
+            <div class="ratio-center-mark"></div>
+          </div>
+        </div>
+
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);margin-bottom:6px;letter-spacing:1px;">
+          ▸ CHI TIẾT CÔNG THỨC &amp; MẸO CẦU ÁP DỤNG:
+        </div>
+        <div class="formula-log" id="formulaLog"></div>
+      </div>
+
+      <!-- RIGHT: ACCURACY & ROAD STATS -->
+      <div class="cyber-panel">
+        <div class="panel-header">
+          <div class="panel-title">THỐNG KÊ TỈ LỆ ĐOÁN ĐÚNG / SAI</div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-sub);" id="apiStatusText">STANDBY</span>
+        </div>
+
+        <div class="stats-top">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 120" width="112" height="112">
+              <polygon points="60,4 110,32 110,88 60,116 10,88 10,32" fill="rgba(1,16,36,0.92)" stroke="rgba(0,229,255,0.28)" stroke-width="2"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(255,46,99,0.28)" stroke-width="8"/>
+              <circle id="winGaugeArc" cx="60" cy="60" r="44" fill="none" stroke="#00ff9d" stroke-width="8"
+                stroke-dasharray="276.46" stroke-dashoffset="276.46"
+                transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 0.6s ease;"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-pct" id="statWinPct">0%</div>
+              <div class="gauge-lbl">CHÍNH XÁC</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="k-lbl">TỔNG PHIÊN SOI</div>
+              <div class="k-val cyan" id="statTotal">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="k-lbl">CHUỖI HIỆN TẠI</div>
+              <div class="k-val gold" id="statStreak">-</div>
+            </div>
+            <div class="kpi-box">
+              <div class="k-lbl">ĐOÁN ĐÚNG</div>
+              <div class="k-val win" id="statWin">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="k-lbl">ĐOÁN SAI</div>
+              <div class="k-val lose" id="statLose">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="road-section">
+          <div class="road-title">
+            <span>BẢNG CẦU GẦN NHẤT (TÀI / XỈU &amp; TỔNG)</span>
+            <span id="patternTag" style="color:var(--gold);">CẦU: ---</span>
+          </div>
+          <div class="road-dots" id="beadRoad"></div>
+        </div>
+
+        <div class="road-section" style="margin-bottom:0;">
+          <div class="road-title">
+            <span>CHUỖI ĐỐI CHIẾU ĐÚNG (W) / SAI (L) / BỎ (S)</span>
+            <span id="recent10Rate" style="color:var(--cyan);">10 TAY GẦN: --%</span>
+          </div>
+          <div class="wl-strip" id="wlStrip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUAL INPUT BAR -->
+    <div class="manual-bar">
+      <span class="m-label">▸ NHẬP PHIÊN THỦ CÔNG (CÁC TAY SAU):</span>
+      <input type="text" class="cyber-input" id="inSession" placeholder="Mã phiên (VD: 294815)" style="width:155px;" />
+      <input type="number" min="1" max="6" class="cyber-input dice-input" id="inD1" placeholder="XX1" value="4" />
+      <input type="number" min="1" max="6" class="cyber-input dice-input" id="inD2" placeholder="XX2" value="5" />
+      <input type="number" min="1" max="6" class="cyber-input dice-input" id="inD3" placeholder="XX3" value="4" />
+      <button class="cyber-btn primary" onclick="addManualRound()">+ NẠP PHIÊN &amp; TÍNH CẦU</button>
+      <button class="cyber-btn" onclick="seedDemoHistory()">⚡ NẠP 12 PHIÊN MẪU</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-sub);margin-left:auto;cursor:pointer;">
+        <input type="checkbox" id="chkIgnoreNight" onchange="recomputeAndRender()" />
+        Bỏ qua khóa 0h–5h
+      </label>
+    </div>
+
+    <!-- HISTORY TABLE -->
+    <div class="cyber-panel">
+      <div class="panel-header">
+        <div class="panel-title">LỊCH SỬ PHIÊN &amp; ĐỐI CHIẾU KẾT QUẢ</div>
+        <button class="cyber-btn" onclick="toggleRawLog()">&lt;/&gt; XEM RAW API</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="cyber-table">
+          <thead>
+            <tr>
+              <th># PHIÊN</th>
+              <th>3 XÚC XẮC</th>
+              <th>TỔNG</th>
+              <th>KẾT QUẢ THỰC</th>
+              <th>ZY29 DỰ ĐOÁN</th>
+              <th>TỈ LỆ T/X</th>
+              <th>TRẠNG THÁI</th>
+              <th>GHI CHÚ CÔNG THỨC</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+
+      <div id="rawApiLog" class="api-log-box hidden">Chưa có phản hồi từ API. Nhấn "QUÉT API" hoặc bật "AUTO LIVE".</div>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-box">
+    <div class="panel-header">
+      <div class="panel-title">CẤU HÌNH KẾT NỐI API &amp; CORS PROXY</div>
+      <button class="cyber-btn danger" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label>CORS PROXY PREFIX (ĐỂ TRỐNG NẾU API ĐÃ MỞ CORS)</label>
+      <input type="text" class="cyber-input" id="cfgProxy" placeholder="VD: https://corsproxy.io/?" />
+      <div style="font-size:11px;color:var(--text-sub);margin-top:4px;font-family:'JetBrains Mono',monospace;">
+        Nếu trình duyệt chặn CORS khi gọi link trycloudflare.com, nhập <b>https://corsproxy.io/?</b> hoặc <b>https://api.allorigins.win/raw?url=</b>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>CHU KỲ AUTO POLLING (GIÂY)</label>
+      <input type="number" min="1" max="30" class="cyber-input" id="cfgInterval" value="3" />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button class="cyber-btn" onclick="closeSettingsModal()">HỦY</button>
+      <button class="cyber-btn primary" onclick="saveGlobalSettings()">LƯU CẤU HÌNH</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME LOGO/API EDIT MODAL -->
+<div id="gameConfigModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeGameConfigModal()">
+  <div class="modal-box">
+    <div class="panel-header">
+      <div class="panel-title">TÙY CHỈNH LOGO &amp; LINK API</div>
+      <button class="cyber-btn danger" onclick="closeGameConfigModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label>LINK HÌNH LOGO GAME (URL PNG / WEBP / JPG)</label>
+      <input type="text" class="cyber-input" id="cfgGameLogo" placeholder="https://..." />
+    </div>
+    <div class="form-row">
+      <label>THÊM / GHI ĐÈ LINK API TÙY CHỈNH (TÙY CHỌN)</label>
+      <input type="text" class="cyber-input" id="cfgGameCustomApi" placeholder="https://....trycloudflare.com/api/tx" />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button class="cyber-btn" onclick="closeGameConfigModal()">ĐÓNG</button>
+      <button class="cyber-btn primary" onclick="saveGameConfig()">CẬP NHẬT</button>
+    </div>
+  </div>
+</div>
+
+<!-- BATCH INPUT MODAL (TAY ĐẦU TIÊN - CHỤP CẦU) -->
+<div id="batchModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBatchModal()">
+  <div class="modal-box">
+    <div class="panel-header">
+      <div class="panel-title">TAY ĐẦU TIÊN // NẠP CHUỖI CHỤP CẦU</div>
+      <button class="cyber-btn danger" onclick="closeBatchModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label>NHẬP CHUỖI TỔNG HOẶC BỘ XÚC XẮC GẦN NHẤT (CÁCH NHAU BỞI DẤU PHẨY HOẶC KHOẢNG TRẮNG)</label>
+      <textarea class="cyber-input" id="batchRoadInput" rows="4" placeholder="Ví dụ chuỗi tổng: 12, 8, 12, 10, 11, 13, 8&#10;Hoặc bộ xúc xắc: 453 235 634 521"></textarea>
+      <div style="font-size:11px;color:var(--text-sub);margin-top:5px;font-family:'JetBrains Mono',monospace;">
+        Hỗ trợ nhập nhanh chuỗi điểm tổng (3–18) hoặc chuỗi bộ 3 xúc xắc để AI đọc toàn bộ pattern cầu (1-1, 1-2, bệt, 12-8-12, 5-4-3-2...) ngay lập tức.
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button class="cyber-btn" onclick="closeBatchModal()">HỦY</button>
+      <button class="cyber-btn primary" onclick="applyBatchRoad()">NẠP CẦU &amp; PHÂN TÍCH</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. ANIMATED CYBER OCEAN BLUE CANVAS BACKGROUND
+   ============================================================================ */
+(function initOceanBackground() {
+  const canvas = document.getElementById('oceanCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, t = 0;
+
+  const particles = Array.from({ length: 72 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 2.2 + 0.6,
+    vy: Math.random() * 0.00055 + 0.00018,
+    vx: (Math.random() - 0.5) * 0.00025,
+    alpha: Math.random() * 0.65 + 0.2
+  }));
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function drawWave(yBase, amp, freq, speed, color, lineWidth, fillGrad) {
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 14) {
+      const y = yBase
+        + Math.sin(x * freq + t * speed) * amp
+        + Math.cos(x * freq * 0.55 - t * speed * 0.7) * (amp * 0.45);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    if (fillGrad) {
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  function frame() {
+    t += 0.016;
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#010814');
+    bg.addColorStop(0.42, '#021a38');
+    bg.addColorStop(0.78, '#032b56');
+    bg.addColorStop(1, '#011226');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Cyber Perspective Grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 212, 255, 0.08)';
+    ctx.lineWidth = 1;
+    const horizon = h * 0.62;
+    const offset = (t * 28) % 40;
+    for (let i = 0; i < 12; i++) {
+      const p = (i * 40 + offset) / 480;
+      const y = horizon + p * p * (h - horizon);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 + i * 55, horizon);
+      ctx.lineTo(w * 0.5 + i * 260, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Moving Ocean Waves
+    const g1 = ctx.createLinearGradient(0, h * 0.45, 0, h);
+    g1.addColorStop(0, 'rgba(0, 145, 255, 0.14)');
+    g1.addColorStop(1, 'rgba(0, 30, 68, 0.02)');
+    drawWave(h * 0.52, 26, 0.0042, 1.15, 'rgba(0, 229, 255, 0.28)', 1.5, g1);
+
+    const g2 = ctx.createLinearGradient(0, h * 0.6, 0, h);
+    g2.addColorStop(0, 'rgba(0, 229, 255, 0.16)');
+    g2.addColorStop(1, 'rgba(0, 18, 42, 0.05)');
+    drawWave(h * 0.66, 32, 0.0052, -1.45, 'rgba(0, 255, 200, 0.32)', 1.6, g2);
+
+    const g3 = ctx.createLinearGradient(0, h * 0.74, 0, h);
+    g3.addColorStop(0, 'rgba(0, 102, 204, 0.22)');
+    g3.addColorStop(1, 'rgba(1, 10, 22, 0.45)');
+    drawWave(h * 0.79, 22, 0.0068, 1.85, 'rgba(58, 176, 255, 0.42)', 1.8, g3);
+
+    // Rising Square Cyber Particles
+    for (const p of particles) {
+      p.y -= p.vy;
+      p.x += p.vx + Math.sin(t + p.y * 8) * 0.00018;
+      if (p.y < -0.02) { p.y = 1.03; p.x = Math.random(); }
+      if (p.x < 0) p.x = 1;
+      if (p.x > 1) p.x = 0;
+      ctx.fillStyle = `rgba(0, 238, 255, ${p.alpha})`;
+      ctx.fillRect(p.x * w, p.y * h, p.r * 1.8, p.r * 1.8);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ============================================================================
+   2. FULL 32 GAME NODES (63 ENDPOINTS FROM allapi.txt) + LOGO LINKS
+   ============================================================================ */
+const GAMES = [
+  {
+    id: 'sunwin-tx', name: 'SUNWIN', sub: 'Tài Xỉu Thường', cat: 'TX', port: '3001',
+    accent: '#ffbe0b',
+    logo: 'https://img.icons8.com/3d-fluency/94/crown.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://excel-quantities-schemes-sometimes.trycloudflare.com/api/tx' }
+    ]
+  },
+  {
+    id: 'sunwin-sicbo', name: 'SUNWIN SICBO', sub: 'Sicbo Xúc Xắc', cat: 'XDSB', port: '2225',
+    accent: '#ff9f1c',
+    logo: 'https://img.icons8.com/3d-fluency/94/dice.png',
+    endpoints: [
+      { label: 'Sicbo Sun', url: 'https://habitat-rangers-translate-mine.trycloudflare.com/api/sicbosun' }
+    ]
+  },
+  {
+    id: 'sunwin-xd', name: 'SUNWIN XÓC ĐĨA', sub: 'Xóc Đĩa Live', cat: 'XDSB', port: '9429',
+    accent: '#00f5d4',
+    logo: 'https://img.icons8.com/3d-fluency/94/poker-chip.png',
+    endpoints: [
+      { label: 'XD Live Latest', url: 'https://lately-checklist-version-tire.trycloudflare.com/api/xdlive/latest' },
+      { label: 'XD Live History', url: 'https://lately-checklist-version-tire.trycloudflare.com/api/xdlive/history' }
+    ]
+  },
+  {
+    id: 'sunwin-aviator', name: 'SUNWIN PHỤNG', sub: 'Aviator Phụng', cat: 'OTHER', port: '1851',
+    accent: '#ff595e',
+    logo: 'https://img.icons8.com/3d-fluency/94/fighter-jet.png',
+    endpoints: [
+      { label: 'Sun Phụng', url: 'https://strain-summaries-night-pounds.trycloudflare.com/api/sunphung' }
+    ]
+  },
+  {
+    id: 'sunwin-volta', name: 'SUNWIN VOLTA', sub: 'Volta Dự Đoán', cat: 'OTHER', port: '8410',
+    accent: '#00e5ff',
+    logo: 'https://img.icons8.com/3d-fluency/94/lightning-bolt.png',
+    endpoints: [
+      { label: 'Volta API', url: 'https://mem-isbn-smaller-wisdom.trycloudflare.com/api/volta' }
+    ]
+  },
+  {
+    id: 'hitclub-tx', name: 'HITCLUB', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '3778',
+    accent: '#ffd166',
+    logo: 'https://img.icons8.com/3d-fluency/94/trophy.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://implementing-knee-hamilton-limits.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://implementing-knee-hamilton-limits.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'hitclub-aviator', name: 'HITCLUB AVIATOR', sub: 'Aviator Hit', cat: 'OTHER', port: '4632',
+    accent: '#ef476f',
+    logo: 'https://img.icons8.com/3d-fluency/94/rocket.png',
+    endpoints: [
+      { label: 'Aviator Hit', url: 'https://morris-pot-raises-nhs.trycloudflare.com/api/aviatorhit' }
+    ]
+  },
+  {
+    id: 'b52-tx', name: 'B52 CLUB', sub: 'Tài Xỉu & MD5 (2 Server)', cat: 'TX', port: '2839',
+    accent: '#00ffc8',
+    logo: 'https://logos-world.net/wp-content/uploads/2025/01/B52-Club-Logo.png',
+    endpoints: [
+      { label: 'B52 TX (2839)', url: 'https://compression-parker-seating-genes.trycloudflare.com/api/tx' },
+      { label: 'B52 MD5 (2839)', url: 'https://compression-parker-seating-genes.trycloudflare.com/api/txmd5' },
+      { label: 'B52 Tài Xỉu (2930)', url: 'https://movie-beauty-outlet-surrey.trycloudflare.com/taixiu' },
+      { label: 'B52 TXMD5 (2930)', url: 'https://movie-beauty-outlet-surrey.trycloudflare.com/txmd5' }
+    ]
+  },
+  {
+    id: 'b52-xocdia', name: 'B52 XÓC ĐĨA', sub: 'Xóc Đĩa Kubet', cat: 'XDSB', port: '4199',
+    accent: '#38bdf8',
+    logo: 'https://img.icons8.com/3d-fluency/94/casino-chip.png',
+    endpoints: [
+      { label: 'Xóc Đĩa Kubet', url: 'https://adsl-calvin-transmission-freebsd.trycloudflare.com/api/xocdiakubet' }
+    ]
+  },
+  {
+    id: 'b52-aviator', name: 'B52 AVIATOR', sub: 'Aviator Dự Đoán', cat: 'OTHER', port: '5200',
+    accent: '#f72585',
+    logo: 'https://img.icons8.com/3d-fluency/94/airplane-take-off.png',
+    endpoints: [
+      { label: 'Dự Đoán', url: 'https://soc-tucson-sender-chair.trycloudflare.com/api/dudoan' },
+      { label: 'Latest', url: 'https://soc-tucson-sender-chair.trycloudflare.com/api/latest' }
+    ]
+  },
+  {
+    id: 'iwin-tx', name: 'IWIN CLUB', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '2995',
+    accent: '#fca311',
+    logo: 'https://img.icons8.com/3d-fluency/94/diamond.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://monitored-indicators-soil-biggest.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://monitored-indicators-soil-biggest.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'rikvip-tx', name: 'RIKVIP', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '2998',
+    accent: '#4cc9f0',
+    logo: 'https://img.icons8.com/3d-fluency/94/star.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://processed-thompson-webpage-michigan.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://processed-thompson-webpage-michigan.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: '789club-tx', name: '789CLUB', sub: 'Tài Xỉu Chính', cat: 'TX', port: '9941',
+    accent: '#a855f7',
+    logo: 'https://rapidapi-prod-apis.s3.amazonaws.com/c8f21351-65e5-4627-8a88-5b91c3f406c4.png',
+    endpoints: [
+      { label: 'TX 789Club', url: 'https://plc-explain-coupon-decisions.trycloudflare.com/api/tx' }
+    ]
+  },
+  {
+    id: '789club-xd', name: '789CLUB XÓC ĐĨA', sub: 'Xóc Đĩa Live 789', cat: 'XDSB', port: '7390',
+    accent: '#c084fc',
+    logo: 'https://img.icons8.com/3d-fluency/94/coin-in-hand.png',
+    endpoints: [
+      { label: 'XD Live Latest', url: 'https://marks-immigrants-licence-charter.trycloudflare.com/api/xdlive/latest' }
+    ]
+  },
+  {
+    id: '789club-iron', name: '789 IRON', sub: 'Iron Stream API', cat: 'OTHER', port: '13214',
+    accent: '#38bdf8',
+    logo: 'https://img.icons8.com/3d-fluency/94/shield.png',
+    endpoints: [
+      { label: 'Latest', url: 'https://assumptions-full-hometown-fails.trycloudflare.com/api/latest' },
+      { label: 'Current', url: 'https://assumptions-full-hometown-fails.trycloudflare.com/api/current' }
+    ]
+  },
+  {
+    id: '68gb-tx', name: '68 GAME BÀI', sub: '68GB Tài Xỉu Thường', cat: 'TX', port: '3009',
+    accent: '#fbbf24',
+    logo: 'https://img.icons8.com/3d-fluency/94/cards.png',
+    endpoints: [
+      { label: '68 Thường', url: 'https://conflict-kansas-tigers-abraham.trycloudflare.com/api/68/thuong' }
+    ]
+  },
+  {
+    id: 'lc79-tx', name: 'LC79', sub: 'TX / MD5 / Xóc Đĩa', cat: 'TX', port: '3643',
+    accent: '#2dd4bf',
+    logo: 'https://img.icons8.com/3d-fluency/94/fire-element.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://mumbai-verbal-satisfaction-hub.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://mumbai-verbal-satisfaction-hub.trycloudflare.com/api/txmd5' },
+      { label: 'Xóc Đĩa', url: 'https://mumbai-verbal-satisfaction-hub.trycloudflare.com/api/xocdia' }
+    ]
+  },
+  {
+    id: 'son789-tx', name: 'SON789', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '1413',
+    accent: '#00e5ff',
+    logo: 'https://img.icons8.com/3d-fluency/94/slot-machine.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://binary-cheque-sleeve-frankfurt.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://binary-cheque-sleeve-frankfurt.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'bit789-tx', name: 'BIT789', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '1639',
+    accent: '#f59e0b',
+    logo: 'https://img.icons8.com/3d-fluency/94/bitcoin.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://level-subsidiaries-respect-suggest.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://level-subsidiaries-respect-suggest.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'ta28-tx', name: 'TA28', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '2227',
+    accent: '#06d6a0',
+    logo: 'https://img.icons8.com/3d-fluency/94/gem-stone.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://vessels-simon-spring-cornwall.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://vessels-simon-spring-cornwall.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'betvip-tx', name: 'BETVIP', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '3640',
+    accent: '#facc15',
+    logo: 'https://img.icons8.com/3d-fluency/94/medal.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://graphic-heather-tear-intent.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://graphic-heather-tear-intent.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'tik88-tx', name: 'TIK88', sub: 'TX / MD5 / Nổ Hũ', cat: 'TX', port: '4194',
+    accent: '#00f5d4',
+    logo: 'https://img.icons8.com/3d-fluency/94/money-bag.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://scanners-tones-considering-maybe.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://scanners-tones-considering-maybe.trycloudflare.com/api/txmd5' },
+      { label: 'TX MD5 Nổ Hũ', url: 'https://scanners-tones-considering-maybe.trycloudflare.com/api/txmd5nohu' }
+    ]
+  },
+  {
+    id: 'xuc79-tx', name: 'XUC79', sub: 'Tài Xỉu Latest', cat: 'TX', port: '5327',
+    accent: '#60a5fa',
+    logo: 'https://img.icons8.com/3d-fluency/94/game-die.png',
+    endpoints: [
+      { label: 'TX Latest', url: 'https://suggesting-son-moscow-pack.trycloudflare.com/api/tx/latest' }
+    ]
+  },
+  {
+    id: 'sunhot-tx', name: 'SUNHOT', sub: 'Tài Xỉu Live', cat: 'TX', port: '5354',
+    accent: '#fb7185',
+    logo: 'https://img.icons8.com/3d-fluency/94/sun.png',
+    endpoints: [
+      { label: 'Sunhot TX', url: 'https://drinks-architect-alert-cave.trycloudflare.com/tx' }
+    ]
+  },
+  {
+    id: 'xocd88-tx', name: 'XOCD88', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '6521',
+    accent: '#22d3ee',
+    logo: 'https://img.icons8.com/3d-fluency/94/eight-ball.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://commands-descriptions-contributors-certainly.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://commands-descriptions-contributors-certainly.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'hot789-tx', name: 'HOT789', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '7331',
+    accent: '#fb923c',
+    logo: 'https://img.icons8.com/3d-fluency/94/flame.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://relations-broken-sons-anchor.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://relations-broken-sons-anchor.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: '79club-tx', name: '79CLUB', sub: 'TX / TX256 / MD5', cat: 'TX', port: '8284',
+    accent: '#34d399',
+    logo: 'https://img.icons8.com/3d-fluency/94/clover.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://equations-lexmark-meaningful-rebel.trycloudflare.com/api/tx' },
+      { label: 'TX 256', url: 'https://equations-lexmark-meaningful-rebel.trycloudflare.com/api/tx256' },
+      { label: 'TX MD5', url: 'https://equations-lexmark-meaningful-rebel.trycloudflare.com/api/txmd5' },
+      { label: 'TX Latest', url: 'https://equations-lexmark-meaningful-rebel.trycloudflare.com/api/tx/latest' },
+      { label: 'MD5 Latest', url: 'https://equations-lexmark-meaningful-rebel.trycloudflare.com/api/txmd5/latest' }
+    ]
+  },
+  {
+    id: 'sumvin-tx', name: 'SUMVIN', sub: 'Tài Xỉu & MD5', cat: 'TX', port: '13200',
+    accent: '#38bdf8',
+    logo: 'https://img.icons8.com/3d-fluency/94/treasure-chest.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://attribute-optimize-gifts-museum.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://attribute-optimize-gifts-museum.trycloudflare.com/api/txmd5' }
+    ]
+  },
+  {
+    id: 'sao789-tx', name: 'SAO789', sub: 'TX / MD5 / MD5 Hũ', cat: 'TX', port: '17713',
+    accent: '#fde047',
+    logo: 'https://img.icons8.com/3d-fluency/94/shooting-stars.png',
+    endpoints: [
+      { label: 'TX Thường', url: 'https://perl-wrapping-shirts-appearing.trycloudflare.com/api/tx' },
+      { label: 'TX MD5', url: 'https://perl-wrapping-shirts-appearing.trycloudflare.com/api/txmd5' },
+      { label: 'TX MD5 Hũ', url: 'https://perl-wrapping-shirts-appearing.trycloudflare.com/api/txmd5hu' }
+    ]
+  },
+  {
+    id: 'bcr-core', name: 'BACCARAT CORE', sub: 'BCR Live & Raw', cat: 'BCR', port: '1204',
+    accent: '#f43f5e',
+    logo: 'https://img.icons8.com/3d-fluency/94/spades.png',
+    endpoints: [
+      { label: 'BCR API', url: 'https://matched-jewel-challenge-perfume.trycloudflare.com/api/bcr' },
+      { label: 'BCR Raw', url: 'https://matched-jewel-challenge-perfume.trycloudflare.com/api/raw' }
+    ]
+  },
+  {
+    id: 'bcr-multi', name: 'BACCARAT MULTI', sub: 'BCR All Tables', cat: 'BCR', port: '3999',
+    accent: '#e879f9',
+    logo: 'https://img.icons8.com/3d-fluency/94/hearts.png',
+    endpoints: [
+      { label: 'All Tables', url: 'https://visiting-locked-clear-rain.trycloudflare.com/api/bcr/all' },
+      { label: 'List Tables', url: 'https://visiting-locked-clear-rain.trycloudflare.com/api/tables' },
+      { label: 'Table #1', url: 'https://visiting-locked-clear-rain.trycloudflare.com/api/bcr/1' }
+    ]
+  },
+  {
+    id: 'sicbo-all', name: 'SICBO ALL', sub: 'Đa Cổng Sicbo', cat: 'XDSB', port: '7821',
+    accent: '#00ffc8',
+    logo: 'https://img.icons8.com/3d-fluency/94/crystal-ball.png',
+    endpoints: [
+      { label: 'Sicbo Sunwin', url: 'https://anime-ratio-yield-perry.trycloudflare.com/sicbo/sunwin' },
+      { label: 'Sicbo Hitclub', url: 'https://anime-ratio-yield-perry.trycloudflare.com/sicbo/hitclub' },
+      { label: 'Sicbo B52', url: 'https://anime-ratio-yield-perry.trycloudflare.com/sicbo/b52' }
+    ]
+  }
+];
+
+function makeFallbackSvg(name, accent) {
+  const abbr = name.replace(/[^A-Z0-9]/gi, '').slice(0, 4).toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#022147"/><stop offset="100%" stop-color="#004c8c"/></linearGradient></defs><polygon points="10,2 78,2 78,70 70,78 2,78 2,10" fill="url(#g)" stroke="${accent}" stroke-width="3"/><text x="40" y="46" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="900">${abbr}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg).replace(/'/g, '%27');
+}
+
+/* ============================================================================
+   3. STATE & LOCAL STORAGE
+   ============================================================================ */
+const STORAGE_KEY = 'zy29_tool_state_v2';
+let appState = loadState();
+let currentGameId = null;
+let activeCategory = 'ALL';
+let pollTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    proxy: '',
+    pollInterval: 3,
+    customLogos: {},
+    customApis: {},
+    histories: {}
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+function getGameLogo(game) { return appState.customLogos[game.id] || game.logo; }
+function getGameHistory(gameId) {
+  if (!appState.histories[gameId]) appState.histories[gameId] = [];
+  return appState.histories[gameId];
+}
+
+/* ============================================================================
+   4. ZY29 PREDICTION ENGINE — BÁM SÁT 100% FILE congthuc.txt
+   ============================================================================ */
+function analyzeZY29(history, ignoreNightCheck = false) {
+  const rules = [];
+  const warnings = [];
+  const nowHour = new Date().getHours();
+  const isNightRestricted = !ignoreNightCheck && (nowHour >= 0 && nowHour < 5);
+
+  if (!history || history.length === 0) {
+    return {
+      side: 'WAIT',
+      taiPct: 50, xiuPct: 50, confidence: 0, capitalPct: 0,
+      patternName: 'CHƯA CÓ DỮ LIỆU',
+      rules: [{ text: 'Chưa có lịch sử phiên. Hãy quét API, chụp cầu hoặc nhập tay phiên.', badge: 'CHỜ', cls: '' }],
+      warnings: isNightRestricted ? ['⏰ KHUNG GIỜ 0H–5H SÁNG: KHÔNG ÁP DỤNG CÔNG THỨC!'] : []
+    };
+  }
+
+  const last = history[history.length - 1];
+  const prev1 = history.length >= 2 ? history[history.length - 2] : null;
+  const prev2 = history.length >= 3 ? history[history.length - 3] : null;
+
+  const totals = history.map(r => r.total);
+  const sides = history.map(r => r.side);
+  const lastDigitMatch = String(last.session).match(/(\d)$/);
+  const lastDigit = lastDigitMatch ? parseInt(lastDigitMatch[1], 10) : (history.length % 10);
+
+  let taiScore = 50;
+  let xiuScore = 50;
+  let forceSkip = false;
+  let overrideSide = null;
+  let overrideConf = null;
+
+  // Mục 5: Khung giờ 0h-5h sáng: KHÔNG áp dụng công thức
+  if (isNightRestricted) {
+    warnings.push('⏰ KHUNG GIỜ 0H–5H SÁNG: KHÔNG ÁP DỤNG CÔNG THỨC!');
+    rules.push({ text: 'Mục 5: Khung giờ 0h–5h sáng → Không áp dụng công thức', badge: 'NGHỈ', cls: 'rule-skip' });
+  }
+
+  // Mục 1: Công thức chuẩn (XX2 + XX3 + Kết quả + Số cuối phiên cũ)
+  const kqVal = last.side === 'TAI' ? 1 : 0;
+  const baseSum = last.d2 + last.d3 + kqVal + lastDigit;
+  const baseSide = (baseSum % 2 === 1) ? 'TAI' : 'XIU';
+
+  if (lastDigit === 0) {
+    forceSkip = true;
+    warnings.push('⛔ SỐ CUỐI PHIÊN CŨ = 0 → BỎ 1 TAY!');
+    rules.push({ text: `Công thức chuẩn: Số cuối phiên #${last.session} = 0 → BỎ 1 TAY`, badge: 'BỎ TAY', cls: 'rule-skip' });
+  } else {
+    if (baseSide === 'TAI') taiScore += 18; else xiuScore += 18;
+    rules.push({
+      text: `Công thức chuẩn: (${last.d2} + ${last.d3} + ${kqVal}[${last.side}] + ${lastDigit}) = ${baseSum} (${baseSum % 2 ? 'Lẻ → Tài' : 'Chẵn → Xỉu'})`,
+      badge: baseSide === 'TAI' ? '→ TÀI' : '→ XỈU',
+      cls: baseSide === 'TAI' ? 'rule-tai' : 'rule-xiu'
+    });
+  }
+
+  // Mục 2: Bảng công thức tổng (3 -> 18)
+  const totalMap = {
+    3: { side: 'XIU', w: 12, note: 'Tổng 3 (Bão 1-1-1) → nghiêng hồi Xỉu' },
+    4: { side: 'XIU', w: 9, note: 'Tổng 4 → vùng Xỉu sâu' },
+    5: { side: 'XIU', w: 8, note: 'Tổng 5 → nghiêng Xỉu' },
+    6: { side: 'TAI', w: 7, note: 'Tổng 6 → hay bật hồi Tài' },
+    7: { side: 'XIU', w: 8, note: 'Tổng 7 → vùng Xỉu' },
+    8: { side: 'XIU', w: 14, note: 'Tổng 8 → vùng auto Xỉu' },
+    9: { side: 'SKIP', w: 0, note: 'Tổng 9 → vùng hên xui' },
+    10: { side: 'XIU', w: 15, note: 'Tổng 10 → vùng auto Xỉu' },
+    11: { side: 'TAI', w: 10, note: 'Tổng 11 → vùng Tài' },
+    12: { side: 'TAI', w: 11, note: 'Tổng 12 → vùng Tài' },
+    13: { side: 'TAI', w: 14, note: 'Tổng 13 → vùng Tài mạnh' },
+    14: { side: 'TAI', w: 9, note: 'Tổng 14 → nghiêng Tài' },
+    15: { side: 'TAI', w: 8, note: 'Tổng 15 → Tài cao' },
+    16: { side: 'XIU', w: 8, note: 'Tổng 16 → đỉnh Tài hay đảo Xỉu' },
+    17: { side: 'XIU', w: 10, note: 'Tổng 17 → cực đại hay bẻ Xỉu' },
+    18: { side: 'TAI', w: 11, note: 'Tổng 18 (Bão 6-6-6) → giữ nhịp Tài' }
+  };
+  const tInfo = totalMap[last.total];
+  if (tInfo && tInfo.side !== 'SKIP') {
+    if (tInfo.side === 'TAI') taiScore += tInfo.w; else xiuScore += tInfo.w;
+    rules.push({
+      text: `Bảng tổng (3→18): ${tInfo.note}`,
+      badge: tInfo.side === 'TAI' ? '+TÀI' : '+XỈU',
+      cls: tInfo.side === 'TAI' ? 'rule-tai' : 'rule-xiu'
+    });
+  }
+
+  // Mục 3: Mẹo Tài/Xỉu đặc biệt
+  const sortedDice = [last.d1, last.d2, last.d3].sort((a, b) => b - a).join('');
+  const exactDice = `${last.d1}-${last.d2}-${last.d3}`;
+
+  if (last.total === 11 && prev1 && prev1.total === 11 && prev2 && prev2.total === 10) {
+    taiScore += 28; overrideSide = 'TAI'; overrideConf = 84;
+    rules.push({
+      text: `Mẹo Tài 11: Trước kép Tài 11 có Xỉu 10 → AUTO TÀI${baseSide === 'XIU' ? ' (BẺ công thức Xỉu)' : ''}`,
+      badge: 'AUTO TÀI', cls: 'rule-override'
+    });
+  }
+
+  if (last.total === 13 && (sortedDice === '643' || sortedDice === '553')) {
+    taiScore += 32; overrideSide = 'TAI'; overrideConf = 88;
+    rules.push({
+      text: `Mẹo Tài 13 NÉT: Bộ [${exactDice}] thuộc 634 / 553 → AUTO TÀI`,
+      badge: 'TÀI NÉT', cls: 'rule-override'
+    });
+  }
+
+  if (history.length >= 5) {
+    const tail5 = totals.slice(-5);
+    if (tail5[0] === 14 && tail5.slice(1).every(x => x === 13)) {
+      taiScore += 34; overrideSide = 'TAI'; overrideConf = 90;
+      rules.push({
+        text: `Mẹo 4 con 13 sau 14 → AUTO TÀI${baseSide === 'XIU' ? ' (BẺ công thức)' : ''}`,
+        badge: 'AUTO TÀI', cls: 'rule-override'
+      });
+    }
+  }
+
+  if (last.total === 12 && prev1 && prev1.total === 10 && (sortedDice === '651' || sortedDice === '543')) {
+    taiScore += 30; overrideSide = 'TAI'; overrideConf = 86;
+    rules.push({
+      text: `Mẹo Tài 12 sau Xỉu 10: Bộ [${exactDice}] (561/453) → AUTO TÀI`,
+      badge: 'AUTO TÀI', cls: 'rule-override'
+    });
+  }
+
+  if (last.total === 10) {
+    xiuScore += 22;
+    rules.push({ text: 'Mẹo Xỉu 10 → AUTO XỈU', badge: 'AUTO XỈU', cls: 'rule-xiu' });
+  }
+
+  if (last.total === 9) {
+    forceSkip = true;
+    warnings.push('⚠ XỈU 9 → Hên xui, khuyến nghị BỎ TAY!');
+    rules.push({ text: 'Mẹo Xỉu 9 → Hên xui, BỎ', badge: 'BỎ TAY', cls: 'rule-skip' });
+  }
+
+  if (last.total === 8) {
+    if (sortedDice === '521') {
+      if (exactDice === '5-2-1') {
+        xiuScore += 30; overrideSide = 'XIU'; overrideConf = 87;
+        rules.push({ text: 'Mẹo Xỉu 8 chuẩn 5-2-1 đúng thứ tự → AUTO XỈU NÉT', badge: 'XỈU NÉT', cls: 'rule-override' });
+      } else {
+        rules.push({ text: `Mẹo Xỉu 8 [${exactDice}]: Chưa đúng thứ tự 5-2-1`, badge: 'LƯU Ý', cls: '' });
+      }
+    } else {
+      xiuScore += 22;
+      rules.push({ text: `Mẹo Xỉu 8 [${exactDice}] → AUTO XỈU`, badge: 'AUTO XỈU', cls: 'rule-xiu' });
+    }
+  }
+
+  // Mục 4: Mẹo cầu
+  let patternName = 'CẦU TỰ DO';
+  let streakLen = 1;
+  for (let i = sides.length - 2; i >= 0; i--) {
+    if (sides[i] === last.side) streakLen++; else break;
+  }
+
+  let alt11 = 1;
+  for (let i = sides.length - 2; i >= 0; i--) {
+    if (sides[i] !== sides[i + 1]) alt11++; else break;
+  }
+
+  if (streakLen >= 4) {
+    patternName = `CẦU BỆT ${last.side === 'TAI' ? 'TÀI' : 'XỈU'} (${streakLen} TAY)`;
+  } else if (alt11 >= 4) {
+    patternName = `CẦU 1-1 (${alt11} NHỊP)`;
+    const nextAlt = last.side === 'TAI' ? 'XIU' : 'TAI';
+    if (nextAlt === 'TAI') taiScore += 14; else xiuScore += 14;
+    rules.push({
+      text: `Cầu 1-1 chạy ${alt11} nhịp → Theo 2-3 tay sang ${nextAlt === 'TAI' ? 'TÀI' : 'XỈU'}`,
+      badge: 'CẦU 1-1', cls: nextAlt === 'TAI' ? 'rule-tai' : 'rule-xiu'
+    });
+  } else if (sides.length >= 6) {
+    const s6 = sides.slice(-6).join('');
+    if (s6 === 'TAIXIUXIUTAIXIUXIU' || s6 === 'XIUTAITAIXIUTAITAI') {
+      patternName = 'CẦU 1-2';
+      const next12 = last.side === 'TAI' ? 'XIU' : 'TAI';
+      if (next12 === 'TAI') taiScore += 10; else xiuScore += 10;
+      rules.push({ text: 'Nhận diện Cầu 1-2 → Kết hợp công thức chuẩn', badge: 'CẦU 1-2', cls: '' });
+    }
+  }
+
+  if (history.length >= 3) {
+    const s3 = sides.slice(-3);
+    const t3 = totals.slice(-3);
+    if (s3[0] === s3[2] && s3[0] !== s3[1] && t3.includes(9) && t3.includes(10) && t3.includes(7)) {
+      const beSide = last.side === 'TAI' ? 'XIU' : 'TAI';
+      overrideSide = beSide; overrideConf = 88;
+      if (beSide === 'TAI') taiScore += 32; else xiuScore += 32;
+      rules.push({ text: `3 phiên ${s3.join('-')} chứa (9,10,7) → AUTO BẺ sang ${beSide}`, badge: 'AUTO BẺ', cls: 'rule-override' });
+    }
+  }
+
+  if (totals.length >= 4 && totals.slice(-4).join(',') === '10,11,10,11') {
+    xiuScore += 28; overrideSide = 'XIU'; overrideConf = 80;
+    rules.push({ text: 'Ra 10,11 rồi 10,11 → BẺ 80% sang XỈU', badge: 'BẺ 80%', cls: 'rule-override' });
+  }
+
+  if (totals.length >= 2 && totals.slice(-2).join(',') === '8,9') {
+    forceSkip = false;
+    taiScore += 28; overrideSide = 'TAI'; overrideConf = 80;
+    rules.push({ text: 'Ra 8,9 → BẺ 80% lên TÀI', badge: 'BẺ 80%', cls: 'rule-override' });
+  }
+
+  if (totals.length >= 4 && totals.slice(-4).join('-') === '12-8-12-12') {
+    taiScore += 45; overrideSide = 'TAI'; overrideConf = 95;
+    rules.push({ text: '12-8-12 thêm 12 → Bắt TÀI 11 nét!', badge: 'TÀI NÉT', cls: 'rule-override' });
+  } else if (totals.length >= 3 && totals.slice(-3).join('-') === '12-8-12') {
+    xiuScore += 48; overrideSide = 'XIU'; overrideConf = 99;
+    rules.push({ text: '12-8-12 → BẺ X10 (99%)!', badge: 'BẺ 99%', cls: 'rule-override' });
+  }
+
+  if (totals.length >= 5) {
+    if (totals.slice(-7).join('-') === '8-15-8-12-8-10-8' || totals.slice(-5).join('-') === '8-12-8-10-8') {
+      xiuScore += 38; overrideSide = 'XIU'; overrideConf = 90;
+      rules.push({ text: '8-15-8-12-8-10-8 → BẺ Xỉu 90%', badge: 'BẺ 90%', cls: 'rule-override' });
+    }
+  }
+
+  if (sides.length >= 5) {
+    const prevRunSide = prev1.side;
+    let prevRun = 0;
+    for (let i = sides.length - 2; i >= 0; i--) {
+      if (sides[i] === prevRunSide) prevRun++; else break;
+    }
+    if (prevRun >= 4 && last.side !== prevRunSide) {
+      patternName = 'GÃY BỆT';
+      const beLight = last.side === 'TAI' ? 'XIU' : 'TAI';
+      if (beLight === 'TAI') taiScore += 12; else xiuScore += 12;
+      rules.push({ text: `Cầu bệt ${prevRun} tay ra con khác → BẺ nhẹ 61% về ${beLight}`, badge: 'BẺ 61%', cls: beLight === 'TAI' ? 'rule-tai' : 'rule-xiu' });
+    }
+  }
+
+  if (streakLen === 3) {
+    patternName = `3 ${last.side === 'TAI' ? 'ĐEN' : 'TRẮNG'}`;
+    const opp = last.side === 'TAI' ? 'XIU' : 'TAI';
+    if (opp === 'TAI') taiScore += 13; else xiuScore += 13;
+    rules.push({ text: `3 trắng/3 đen (${streakLen} phiên ${last.side}) → BẺ nhẹ sang ${opp}`, badge: 'BẺ NHẸ', cls: opp === 'TAI' ? 'rule-tai' : 'rule-xiu' });
+  }
+
+  const runLengths = [];
+  for (let i = 0; i < sides.length; i++) {
+    if (i === 0 || sides[i] !== sides[i - 1]) runLengths.push({ side: sides[i], len: 1 });
+    else runLengths[runLengths.length - 1].len++;
+  }
+  if (runLengths.length >= 4) {
+    const last4Runs = runLengths.slice(-4).map(r => r.len);
+    if (last4Runs[0] >= 5 && last4Runs[1] === 4 && last4Runs[2] === 3 && last4Runs[3] === 2) {
+      patternName = 'CẦU 5-4-3-2';
+      const beSide = last.side === 'TAI' ? 'XIU' : 'TAI';
+      overrideSide = beSide; overrideConf = 86;
+      if (beSide === 'TAI') taiScore += 32; else xiuScore += 32;
+      rules.push({ text: 'Cầu 5-4-3 đến hàng 2 → ĐỨT, BẺ (86%)', badge: 'BẺ 86%', cls: 'rule-override' });
+    }
+  }
+
+  if (totals.length >= 3 && totals[totals.length - 3] === 7 && totals[totals.length - 2] === 12 && totals[totals.length - 1] === 7) {
+    xiuScore += 24; overrideSide = 'XIU'; overrideConf = 82;
+    rules.push({ text: 'Đầu giống nhau (7-12-7) → Dưới có thêm Xỉu', badge: 'THÊM XỈU', cls: 'rule-override' });
+  }
+
+  // Mục 6: Cảnh báo đánh 10-15 tay gãy nhiều
+  const graded = history.filter(r => r.status === 'WIN' || r.status === 'LOSE');
+  if (graded.length >= 10) {
+    const recent15 = graded.slice(-15);
+    const losses = recent15.filter(r => r.status === 'LOSE').length;
+    if (losses / recent15.length >= 0.55) {
+      warnings.push(`🚨 CẢNH BÁO MỤC 6: Đánh ${recent15.length} tay gần nhất gãy ${losses} tay → XÓA LỊCH SỬ, CHỜ 1–2 PHIÊN!`);
+    }
+  }
+
+  const sumScore = taiScore + xiuScore;
+  let taiPct = Math.round((taiScore / sumScore) * 100);
+  let xiuPct = 100 - taiPct;
+
+  let finalSide = taiPct >= xiuPct ? 'TAI' : 'XIU';
+  let confidence = Math.max(taiPct, xiuPct);
+
+  if (overrideSide && !forceSkip) {
+    finalSide = overrideSide;
+    confidence = Math.max(confidence, overrideConf || 80);
+    if (finalSide === 'TAI') {
+      taiPct = Math.min(99, Math.max(taiPct, confidence));
+      xiuPct = 100 - taiPct;
+    } else {
+      xiuPct = Math.min(99, Math.max(xiuPct, confidence));
+      taiPct = 100 - xiuPct;
+    }
+  }
+
+  if (isNightRestricted) {
+    confidence = Math.min(confidence, 45);
+    forceSkip = true;
+  }
+
+  let capitalPct = 0;
+  if (!forceSkip) {
+    if (confidence >= 88) capitalPct = 25;
+    else if (confidence >= 78) capitalPct = 15;
+    else if (confidence >= 66) capitalPct = 10;
+    else capitalPct = 5;
+  }
+
+  return {
+    side: forceSkip ? 'SKIP' : finalSide,
+    rawSide: finalSide,
+    taiPct, xiuPct,
+    confidence: forceSkip ? Math.min(confidence, 50) : confidence,
+    capitalPct, patternName, rules, warnings
+  };
+}
+
+/* ============================================================================
+   5. UNIVERSAL API PARSER & ROUND INGESTION
+   ============================================================================ */
+function normalizeApiPayload(json, fallbackSessionNum) {
+  const results = [];
+
+  function extractOne(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const session = obj.phien ?? obj.Phien ?? obj.session ?? obj.sessionId ?? obj.id ?? obj.Id ?? obj.round ?? obj.ma_phien ?? obj.MaPhien;
+
+    let d1, d2, d3;
+    const arr = obj.dices || obj.dice || obj.xucxac || obj.xuc_xac || obj.XucXac || obj.xx || obj.ket_qua_xx;
+    if (Array.isArray(arr) && arr.length >= 3) {
+      d1 = parseInt(arr[0], 10); d2 = parseInt(arr[1], 10); d3 = parseInt(arr[2], 10);
+    } else if (typeof arr === 'string') {
+      const nums = arr.match(/[1-6]/g);
+      if (nums && nums.length >= 3) { d1 = +nums[0]; d2 = +nums[1]; d3 = +nums[2]; }
+    } else {
+      d1 = parseInt(obj.d1 ?? obj.dice1 ?? obj.xx1 ?? obj.xuc_xac_1 ?? obj.XucXac1 ?? obj.firstDice, 10);
+      d2 = parseInt(obj.d2 ?? obj.dice2 ?? obj.xx2 ?? obj.xuc_xac_2 ?? obj.XucXac2 ?? obj.secondDice, 10);
+      d3 = parseInt(obj.d3 ?? obj.dice3 ?? obj.xx3 ?? obj.xuc_xac_3 ?? obj.XucXac3 ?? obj.thirdDice, 10);
+    }
+
+    let total = parseInt(obj.tong ?? obj.Tong ?? obj.total ?? obj.sum ?? obj.point ?? obj.diem, 10);
+    const rawRes = String(obj.ket_qua ?? obj.KetQua ?? obj.result ?? obj.Result ?? obj.kq ?? obj.side ?? '').toUpperCase();
+
+    if (!(d1 >= 1 && d1 <= 6 && d2 >= 1 && d2 <= 6 && d3 >= 1 && d3 <= 6)) {
+      if (total >= 3 && total <= 18) {
+        [d1, d2, d3] = splitTotalToDice(total);
+      } else if (rawRes.includes('TAI') || rawRes.includes('TÀI') || rawRes.includes('CHAN') || rawRes.includes('CHẴN') || rawRes.includes('BANKER') || rawRes === 'B' || rawRes === 'T') {
+        d1 = 4; d2 = 4; d3 = 5; total = 13;
+      } else if (rawRes.includes('XIU') || rawRes.includes('XỈU') || rawRes.includes('LE') || rawRes.includes('LẺ') || rawRes.includes('PLAYER') || rawRes === 'P' || rawRes === 'X') {
+        d1 = 2; d2 = 3; d3 = 3; total = 8;
+      } else {
+        return null;
+      }
+    } else {
+      total = d1 + d2 + d3;
+    }
+
+    return {
+      session: session !== undefined ? String(session) : String(fallbackSessionNum),
+      d1, d2, d3, total,
+      side: total >= 11 ? 'TAI' : 'XIU'
+    };
+  }
+
+  if (Array.isArray(json)) {
+    for (const item of json) { const r = extractOne(item); if (r) results.push(r); }
+  } else if (json && typeof json === 'object') {
+    const listCandidate = json.history || json.list || json.data || json.items || json.sessions || json.tables;
+    if (Array.isArray(listCandidate)) {
+      for (const item of listCandidate) { const r = extractOne(item); if (r) results.push(r); }
+    } else {
+      const single = extractOne(json) || extractOne(json.data) || extractOne(json.latest) || extractOne(json.current);
+      if (single) results.push(single);
+    }
+  }
+  return results;
+}
+
+function splitTotalToDice(total) {
+  for (let a = 1; a <= 6; a++) {
+    for (let b = 1; b <= 6; b++) {
+      const c = total - a - b;
+      if (c >= 1 && c <= 6) return [a, b, c];
+    }
+  }
+  return [3, 4, 4];
+}
+
+function pushRoundToGame(gameId, roundData) {
+  const hist = getGameHistory(gameId);
+  if (hist.some(r => String(r.session) === String(roundData.session))) return false;
+
+  const ignoreNight = document.getElementById('chkIgnoreNight')?.checked || false;
+  let predSide = null, taiPct = 50, xiuPct = 50, status = 'INIT', note = 'Phiên khởi tạo cầu';
+
+  if (hist.length > 0) {
+    const pred = analyzeZY29(hist, ignoreNight);
+    predSide = pred.side;
+    taiPct = pred.taiPct;
+    xiuPct = pred.xiuPct;
+    if (pred.side === 'SKIP' || pred.side === 'WAIT') {
+      status = 'SKIP';
+      note = pred.rules[0]?.text || 'Bỏ tay theo công thức';
+    } else {
+      status = (pred.side === roundData.side) ? 'WIN' : 'LOSE';
+      const topRule = pred.rules.find(r => r.cls === 'rule-override') || pred.rules[0];
+      note = topRule ? topRule.text : 'Công thức chuẩn';
+    }
+  }
+
+  hist.push({
+    session: String(roundData.session),
+    d1: roundData.d1, d2: roundData.d2, d3: roundData.d3,
+    total: roundData.total, side: roundData.side,
+    predSide, taiPct, xiuPct, status, note,
+    ts: Date.now()
+  });
+
+  if (hist.length > 100) hist.splice(0, hist.length - 100);
+  saveState();
+  return true;
+}
+
+/* ============================================================================
+   6. UI RENDERING
+   ============================================================================ */
+function calcStats(hist) {
+  const wins = hist.filter(r => r.status === 'WIN').length;
+  const loses = hist.filter(r => r.status === 'LOSE').length;
+  const graded = wins + loses;
+  const winRate = graded > 0 ? Math.round((wins / graded) * 100) : null;
+
+  let streakText = '-';
+  const wl = hist.filter(r => r.status === 'WIN' || r.status === 'LOSE');
+  if (wl.length > 0) {
+    const lastSt = wl[wl.length - 1].status;
+    let cnt = 0;
+    for (let i = wl.length - 1; i >= 0; i--) {
+      if (wl[i].status === lastSt) cnt++; else break;
+    }
+    streakText = (lastSt === 'WIN' ? 'W' : 'L') + cnt;
+  }
+
+  const recent10 = wl.slice(-10);
+  const r10Win = recent10.filter(r => r.status === 'WIN').length;
+  const recent10Pct = recent10.length > 0 ? Math.round((r10Win / recent10.length) * 100) : null;
+
+  return { total: hist.length, graded, wins, loses, winRate, streakText, recent10Pct };
+}
+
+function updateGlobalHeaderStats() {
+  let allWin = 0, allGraded = 0;
+  for (const g of GAMES) {
+    const s = calcStats(getGameHistory(g.id));
+    allWin += s.wins;
+    allGraded += s.graded;
+  }
+  document.getElementById('totalGamesBadge').textContent = GAMES.length;
+  document.getElementById('globalWinRate').textContent = allGraded > 0 ? `${Math.round(allWin / allGraded * 100)}%` : '--%';
+}
+
+function renderHub() {
+  const grid = document.getElementById('gameGrid');
+  const q = (document.getElementById('gameSearch').value || '').trim().toLowerCase();
+
+  const filtered = GAMES.filter(g => {
+    const catOk = activeCategory === 'ALL' || g.cat === activeCategory;
+    const textOk = !q || g.name.toLowerCase().includes(q) || g.sub.toLowerCase().includes(q) || g.port.includes(q);
+    return catOk && textOk;
+  });
+
+  grid.innerHTML = filtered.map((g, idx) => {
+    const hist = getGameHistory(g.id);
+    const st = calcStats(hist);
+    const logoUrl = getGameLogo(g);
+    const fb = makeFallbackSvg(g.name, g.accent);
+    const nodeNum = String(idx + 1).padStart(2, '0');
+    const customApiCount = appState.customApis[g.id] ? 1 : 0;
+
+    return `
+      <div class="game-card" style="--card-accent:${g.accent}" onclick="openGame('${g.id}')">
+        <div class="card-top">
+          <div class="logo-frame">
+            <img src="${logoUrl}" alt="${g.name}" loading="lazy" onerror="this.onerror=null;this.src='${fb}'" />
+          </div>
+          <div class="card-info">
+            <div class="card-node-id">
+              <span>NODE-${nodeNum}</span>
+              <span>:${g.port}</span>
+            </div>
+            <div class="card-title">${g.name}</div>
+            <div class="card-subtitle">${g.sub}</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag-pill">${g.endpoints.length + customApiCount} API</span>
+          <span class="tag-pill port">PORT ${g.port}</span>
+          ${st.winRate !== null ? `<span class="tag-pill winrate">WIN ${st.winRate}% (${st.wins}/${st.graded})</span>` : `<span class="tag-pill" style="color:var(--text-sub);border-color:var(--border-dim);">SẴN SÀNG</span>`}
+        </div>
+        <div class="card-footer">
+          <span>${hist.length > 0 ? `${hist.length} phiên đã lưu` : 'Chưa soi phiên'}</span>
+          <span class="card-enter">VÀO TOOL ▶</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateGlobalHeaderStats();
+}
+
+function openGame(gameId) {
+  stopPolling();
+  currentGameId = gameId;
+  const game = GAMES.find(g => g.id === gameId);
+  if (!game) return;
+
+  document.getElementById('hubView').classList.add('hidden');
+  document.getElementById('detailView').classList.remove('hidden');
+
+  const fb = makeFallbackSvg(game.name, game.accent);
+  document.getElementById('detailLogoBox').style.borderColor = game.accent;
+  document.getElementById('detailLogoBox').innerHTML = `<img src="${getGameLogo(game)}" alt="${game.name}" onerror="this.onerror=null;this.src='${fb}'" />`;
+  document.getElementById('detailTitle').textContent = game.name;
+  document.getElementById('detailMeta').textContent = `${game.sub.toUpperCase()} // PORT ${game.port}`;
+
+  const sel = document.getElementById('endpointSelect');
+  const eps = [...game.endpoints];
+  if (appState.customApis[game.id]) {
+    eps.unshift({ label: '★ Custom API', url: appState.customApis[game.id] });
+  }
+  sel.innerHTML = eps.map(e => `<option value="${e.url}">${e.label} — ${e.url.replace('https://', '').slice(0, 32)}...</option>`).join('');
+
+  document.getElementById('apiStatusText').textContent = 'STANDBY';
+  document.getElementById('rawApiLog').textContent = 'Nhấn "QUÉT API" hoặc "AUTO LIVE" để kéo dữ liệu thực từ endpoint đã chọn.';
+
+  recomputeAndRender();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  stopPolling();
+  currentGameId = null;
+  document.getElementById('detailView').classList.add('hidden');
+  document.getElementById('hubView').classList.remove('hidden');
+  renderHub();
+}
+
+function recomputeAndRender() {
+  if (!currentGameId) return;
+  const hist = getGameHistory(currentGameId);
+  const ignoreNight = document.getElementById('chkIgnoreNight').checked;
+  const pred = analyzeZY29(hist, ignoreNight);
+  const st = calcStats(hist);
+
+  const lastSess = hist.length > 0 ? hist[hist.length - 1].session : '290000';
+  const nextSessNum = /^\d+$/.test(lastSess) ? String(BigInt(lastSess) + 1n) : `${lastSess}+1`;
+  document.getElementById('nextSessionTag').textContent = `PHIÊN KẾ TIẾP: #${nextSessNum}`;
+  document.getElementById('inSession').placeholder = `Mặc định: ${nextSessNum}`;
+
+  const alertStack = document.getElementById('alertStack');
+  alertStack.innerHTML = pred.warnings.map(w => {
+    const cls = w.includes('CẢNH BÁO') || w.includes('0H–5H') ? 'danger' : 'warning';
+    return `<div class="cyber-alert ${cls}">${w}</div>`;
+  }).join('');
+
+  const vBox = document.getElementById('verdictBox');
+  const vSide = document.getElementById('verdictSide');
+  const vSub = document.getElementById('verdictSub');
+  vBox.className = 'verdict-box';
+
+  const out1 = document.getElementById('outLine1');
+  const out2 = document.getElementById('outLine2');
+  const out3 = document.getElementById('outLine3');
+  out1.className = 'line-item';
+  out1.style.color = '';
+
+  if (pred.side === 'TAI') {
+    vBox.classList.add('is-tai');
+    vSide.textContent = 'TÀI';
+    vSub.textContent = `NGHIÊNG VỀ TÀI (+${pred.taiPct - pred.xiuPct}%)`;
+    out1.textContent = 'Phiên này đi Tài';
+    out1.classList.add('c-tai');
+    out2.textContent = `Độ tin cậy: ${pred.confidence}%`;
+    out3.textContent = `Đi ${pred.capitalPct}% vốn`;
+  } else if (pred.side === 'XIU') {
+    vBox.classList.add('is-xiu');
+    vSide.textContent = 'XỈU';
+    vSub.textContent = `NGHIÊNG VỀ XỈU (+${pred.xiuPct - pred.taiPct}%)`;
+    out1.textContent = 'Phiên này đi Xỉu';
+    out1.classList.add('c-xiu');
+    out2.textContent = `Độ tin cậy: ${pred.confidence}%`;
+    out3.textContent = `Đi ${pred.capitalPct}% vốn`;
+  } else if (pred.side === 'SKIP') {
+    vBox.classList.add('is-skip');
+    vSide.textContent = 'BỎ TAY';
+    vSub.textContent = `Nghiêng nhẹ: ${pred.rawSide === 'TAI' ? 'TÀI' : 'XỈU'} (${pred.taiPct}%/${pred.xiuPct}%)`;
+    out1.textContent = 'Phiên này đi BỎ TAY';
+    out1.style.color = 'var(--warn)';
+    out2.textContent = `Độ tin cậy: ${pred.confidence}%`;
+    out3.textContent = 'Đi 0% vốn';
+  } else {
+    vSide.textContent = 'CHỜ CẦU';
+    vSub.textContent = 'Nhấn Quét API, Chụp Cầu hoặc Nạp Mẫu';
+    out1.textContent = 'Phiên này đi ---';
+    out2.textContent = 'Độ tin cậy: --%';
+    out3.textContent = 'Đi --% vốn';
+  }
+
+  document.getElementById('taiPctText').textContent = `${pred.taiPct}%`;
+  document.getElementById('xiuPctText').textContent = `${pred.xiuPct}%`;
+  document.getElementById('taiBarFill').style.width = `${pred.taiPct}%`;
+  document.getElementById('xiuBarFill').style.width = `${pred.xiuPct}%`;
+  document.getElementById('leanStatusText').textContent = pred.taiPct > pred.xiuPct
+    ? `◀ NGHIÊNG TÀI (${pred.taiPct}%)`
+    : pred.xiuPct > pred.taiPct
+      ? `NGHIÊNG XỈU (${pred.xiuPct}%) ▶`
+      : 'CÂN BẰNG 50/50';
+
+  document.getElementById('formulaLog').innerHTML = pred.rules.map(r => `
+    <div class="formula-rule ${r.cls || ''}">
+      <span>${r.text}</span>
+      <span class="r-badge">${r.badge}</span>
+    </div>
+  `).join('');
+
+  const pct = st.winRate ?? 0;
+  document.getElementById('statWinPct').textContent = st.winRate !== null ? `${pct}%` : '--%';
+  document.getElementById('statWinPct').style.color = pct >= 55 ? 'var(--win)' : (pct >= 45 ? 'var(--gold)' : 'var(--lose)');
+  const circ = 276.46;
+  const arc = document.getElementById('winGaugeArc');
+  arc.style.strokeDashoffset = st.winRate !== null ? circ * (1 - pct / 100) : circ;
+  arc.style.stroke = pct >= 55 ? '#00ff9d' : (pct >= 45 ? '#ffbe0b' : '#ff2e63');
+
+  document.getElementById('statTotal').textContent = st.total;
+  document.getElementById('statWin').textContent = st.wins;
+  document.getElementById('statLose').textContent = st.loses;
+  document.getElementById('statStreak').textContent = st.streakText;
+  document.getElementById('patternTag').textContent = `CẦU: ${pred.patternName}`;
+  document.getElementById('recent10Rate').textContent = st.recent10Pct !== null ? `10 TAY GẦN: ${st.recent10Pct}%` : '10 TAY GẦN: --%';
+
+  const beadRoad = document.getElementById('beadRoad');
+  const recent24 = hist.slice(-24);
+  beadRoad.innerHTML = recent24.length
+    ? recent24.map(r => `
+        <div class="bead ${r.side === 'TAI' ? 'tai' : 'xiu'}" title="Phiên #${r.session}: ${r.d1}-${r.d2}-${r.d3} (Tổng ${r.total})">
+          <span>${r.side === 'TAI' ? 'T' : 'X'}</span>
+          <small>${r.total}</small>
+        </div>
+      `).join('')
+    : `<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);">Chưa có dữ liệu cầu...</span>`;
+
+  const wlStrip = document.getElementById('wlStrip');
+  const recentWL = hist.filter(r => r.status !== 'INIT').slice(-26);
+  wlStrip.innerHTML = recentWL.length
+    ? recentWL.map(r => {
+        const ch = r.status === 'WIN' ? 'W' : (r.status === 'LOSE' ? 'L' : 'S');
+        return `<div class="wl-pill ${ch}" title="Phiên #${r.session}: ${r.status}">${ch}</div>`;
+      }).join('')
+    : `<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);">Chưa có phiên đối chiếu...</span>`;
+
+  const tbody = document.getElementById('historyBody');
+  const reversed = [...hist].reverse();
+  tbody.innerHTML = reversed.length
+    ? reversed.map(r => {
+        const statusText = r.status === 'WIN' ? '✓ ĐÚNG' : r.status === 'LOSE' ? '✕ SAI' : r.status === 'SKIP' ? '⊘ BỎ TAY' : '● KHỞI TẠO';
+        const predLabel = r.predSide === 'TAI' ? 'TÀI' : r.predSide === 'XIU' ? 'XỈU' : r.predSide === 'SKIP' ? 'BỎ TAY' : '---';
+        const predCls = r.predSide || 'SKIP';
+        return `
+          <tr>
+            <td style="color:var(--cyan);font-weight:700;">#${r.session}</td>
+            <td>
+              <div class="dice-group">
+                <span class="die-cube">${r.d1}</span>
+                <span class="die-cube">${r.d2}</span>
+                <span class="die-cube">${r.d3}</span>
+              </div>
+            </td>
+            <td style="font-weight:800;color:#fff;">${r.total}</td>
+            <td><span class="badge-side ${r.side}">${r.side === 'TAI' ? 'TÀI' : 'XỈU'}</span></td>
+            <td>${r.predSide ? `<span class="badge-side ${predCls}">${predLabel}</span>` : '<span style="color:var(--text-muted)">---</span>'}</td>
+            <td style="font-size:11px;">
+              <span style="color:var(--tai)">T:${r.taiPct}%</span> / <span style="color:#7eb8ff">X:${r.xiuPct}%</span>
+            </td>
+            <td><span class="badge-status ${r.status}">${statusText}</span></td>
+            <td style="color:var(--text-sub);font-size:11px;max-width:290px;overflow:hidden;text-overflow:ellipsis;">${r.note || ''}</td>
+          </tr>
+        `;
+      }).join('')
+    : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">Chưa có phiên nào. Nhấn <b>QUÉT API</b>, <b>CHỤP CẦU (TAY 1)</b>, <b>NẠP 12 PHIÊN MẪU</b> hoặc <b>NHẬP PHIÊN THỦ CÔNG</b>!</td></tr>`;
+
+  updateGlobalHeaderStats();
+}
+
+/* ============================================================================
+   7. API FETCHING, POLLING & BATCH/MANUAL ENTRY
+   ============================================================================ */
+async function fetchLiveOnce() {
+  if (!currentGameId) return;
+  const rawUrl = document.getElementById('endpointSelect').value;
+  const proxy = (appState.proxy || '').trim();
+  const fetchUrl = proxy ? (proxy + encodeURIComponent(rawUrl)) : rawUrl;
+
+  const statusEl = document.getElementById('apiStatusText');
+  const rawLog = document.getElementById('rawApiLog');
+  statusEl.textContent = 'ĐANG QUÉT API...';
+  statusEl.style.color = 'var(--gold)';
+
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 7000);
+    const res = await fetch(fetchUrl, { signal: controller.signal, cache: 'no-store' });
+    clearTimeout(tid);
+
+    const text = await res.text();
+    rawLog.textContent = `[${new Date().toLocaleTimeString()}] HTTP ${res.status} — ${rawUrl}\n${text.slice(0, 1800)}`;
+
+    let json;
+    try { json = JSON.parse(text); } catch { throw new Error('Phản hồi không phải JSON hợp lệ'); }
+
+    const hist = getGameHistory(currentGameId);
+    const nextNum = hist.length > 0 && /^\d+$/.test(hist[hist.length - 1].session)
+      ? Number(hist[hist.length - 1].session) + 1
+      : Math.floor(Date.now() / 1000);
+
+    const parsed = normalizeApiPayload(json, nextNum);
+    if (parsed.length === 0) {
+      statusEl.textContent = 'API OK (KHÔNG RÕ FORMAT)';
+      statusEl.style.color = 'var(--warn)';
+      return;
+    }
+
+    parsed.sort((a, b) => (Number(a.session) || 0) - (Number(b.session) || 0));
+    let added = 0;
+    for (const item of parsed) {
+      if (pushRoundToGame(currentGameId, item)) added++;
+    }
+
+    statusEl.textContent = added > 0 ? `LIVE OK (+${added} PHIÊN)` : 'LIVE OK (ĐÃ ĐỒNG BỘ)';
+    statusEl.style.color = 'var(--win)';
+    recomputeAndRender();
+  } catch (err) {
+    statusEl.textContent = 'API OFFLINE / CORS';
+    statusEl.style.color = 'var(--lose)';
+    rawLog.textContent = `[${new Date().toLocaleTimeString()}] LỖI KẾT NỐI: ${err.message}\nEndpoint: ${rawUrl}\n\nGợi ý:\n1. Link trycloudflare.com có thể đang tắt hoặc chưa bật CORS.\n2. Vào "⚙ CẤU HÌNH API / PROXY" để thêm CORS Proxy (VD: https://corsproxy.io/?).\n3. Dùng "📋 CHỤP CẦU (TAY 1)" hoặc "⚡ NẠP 12 PHIÊN MẪU" để test công thức ngay!`;
+  }
+}
+
+function togglePolling() {
+  if (pollTimer) {
+    stopPolling();
+  } else {
+    const sec = Math.max(1, parseInt(appState.pollInterval, 10) || 3);
+    const btn = document.getElementById('btnAutoPoll');
+    btn.textContent = `■ DỪNG LIVE (${sec}S)`;
+    btn.classList.remove('success');
+    btn.classList.add('danger');
+    fetchLiveOnce();
+    pollTimer = setInterval(fetchLiveOnce, sec * 1000);
+  }
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  const btn = document.getElementById('btnAutoPoll');
+  if (btn) {
+    const sec = Math.max(1, parseInt(appState.pollInterval, 10) || 3);
+    btn.textContent = `▶ AUTO LIVE (${sec}S)`;
+    btn.classList.remove('danger');
+    btn.classList.add('success');
+  }
+}
+
+function onEndpointChange() {
+  document.getElementById('apiStatusText').textContent = 'ĐÃ ĐỔI ENDPOINT';
+  if (pollTimer) fetchLiveOnce();
+}
+
+function simulateNextRound() {
+  if (!currentGameId) return;
+  const hist = getGameHistory(currentGameId);
+  const nextSess = hist.length > 0 && /^\d+$/.test(hist[hist.length - 1].session)
+    ? String(BigInt(hist[hist.length - 1].session) + 1n)
+    : String(290001 + Math.floor(Math.random() * 900));
+
+  const d1 = Math.floor(Math.random() * 6) + 1;
+  const d2 = Math.floor(Math.random() * 6) + 1;
+  const d3 = Math.floor(Math.random() * 6) + 1;
+  const total = d1 + d2 + d3;
+  pushRoundToGame(currentGameId, { session: nextSess, d1, d2, d3, total, side: total >= 11 ? 'TAI' : 'XIU' });
+  recomputeAndRender();
+}
+
+function seedDemoHistory() {
+  if (!currentGameId) return;
+  const hist = getGameHistory(currentGameId);
+  let baseSess = hist.length > 0 && /^\d+$/.test(hist[hist.length - 1].session)
+    ? Number(hist[hist.length - 1].session) + 1
+    : 294801;
+
+  const sampleDice = [
+    [4, 5, 3], [2, 3, 5], [6, 3, 4], [5, 5, 3], [5, 2, 1], [3, 3, 2],
+    [4, 4, 3], [2, 4, 4], [5, 6, 1], [3, 4, 5], [2, 2, 4], [6, 3, 3]
+  ];
+  for (const [d1, d2, d3] of sampleDice) {
+    const total = d1 + d2 + d3;
+    pushRoundToGame(currentGameId, { session: String(baseSess++), d1, d2, d3, total, side: total >= 11 ? 'TAI' : 'XIU' });
+  }
+  recomputeAndRender();
+}
+
+function addManualRound() {
+  if (!currentGameId) return;
+  const d1 = parseInt(document.getElementById('inD1').value, 10);
+  const d2 = parseInt(document.getElementById('inD2').value, 10);
+  const d3 = parseInt(document.getElementById('inD3').value, 10);
+  if ([d1, d2, d3].some(v => isNaN(v) || v < 1 || v > 6)) {
+    alert('Vui lòng nhập 3 viên xúc xắc từ 1 đến 6!');
+    return;
+  }
+  const hist = getGameHistory(currentGameId);
+  let sess = document.getElementById('inSession').value.trim();
+  if (!sess) {
+    sess = hist.length > 0 && /^\d+$/.test(hist[hist.length - 1].session)
+      ? String(BigInt(hist[hist.length - 1].session) + 1n)
+      : '290001';
+  }
+  const total = d1 + d2 + d3;
+  if (!pushRoundToGame(currentGameId, { session: sess, d1, d2, d3, total, side: total >= 11 ? 'TAI' : 'XIU' })) {
+    alert(`Mã phiên #${sess} đã tồn tại trong lịch sử!`);
+    return;
+  }
+  document.getElementById('inSession').value = '';
+  recomputeAndRender();
+}
+
+function openBatchModal() {
+  document.getElementById('batchRoadInput').value = '';
+  document.getElementById('batchModal').classList.remove('hidden');
+}
+function closeBatchModal() { document.getElementById('batchModal').classList.add('hidden'); }
+function applyBatchRoad() {
+  if (!currentGameId) return;
+  const raw = document.getElementById('batchRoadInput').value.trim();
+  if (!raw) return;
+
+  const tokens = raw.split(/[\s,;|]+/).filter(Boolean);
+  const hist = getGameHistory(currentGameId);
+  let baseSess = hist.length > 0 && /^\d+$/.test(hist[hist.length - 1].session)
+    ? Number(hist[hist.length - 1].session) + 1
+    : 295001;
+
+  let added = 0;
+  for (const tok of tokens) {
+    // Check 3-dice string like "634" or "5-2-1"
+    const clean = tok.replace(/-/g, '');
+    if (/^[1-6]{3}$/.test(clean)) {
+      const d1 = +clean[0], d2 = +clean[1], d3 = +clean[2];
+      const total = d1 + d2 + d3;
+      if (pushRoundToGame(currentGameId, { session: String(baseSess++), d1, d2, d3, total, side: total >= 11 ? 'TAI' : 'XIU' })) added++;
+    } else if (/^\d+$/.test(clean)) {
+      const total = parseInt(clean, 10);
+      if (total >= 3 && total <= 18) {
+        const [d1, d2, d3] = splitTotalToDice(total);
+        if (pushRoundToGame(currentGameId, { session: String(baseSess++), d1, d2, d3, total, side: total >= 11 ? 'TAI' : 'XIU' })) added++;
+      }
+    }
+  }
+
+  if (added === 0) {
+    alert('Không nhận diện được chuỗi hợp lệ. Hãy nhập các số tổng (3–18) hoặc bộ 3 xúc xắc (VD: 634, 521).');
+    return;
+  }
+  closeBatchModal();
+  recomputeAndRender();
+}
+
+function clearCurrentHistory() {
+  if (!currentGameId) return;
+  if (!confirm('Xóa toàn bộ lịch sử phiên & reset thống kê của cổng game này?')) return;
+  appState.histories[currentGameId] = [];
+  saveState();
+  recomputeAndRender();
+}
+
+function toggleRawLog() { document.getElementById('rawApiLog').classList.toggle('hidden'); }
+
+/* ============================================================================
+   8. MODALS, FILTERS & LIVE CLOCK
+   ============================================================================ */
+function openSettingsModal() {
+  document.getElementById('cfgProxy').value = appState.proxy || '';
+  document.getElementById('cfgInterval').value = appState.pollInterval || 3;
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+function saveGlobalSettings() {
+  appState.proxy = document.getElementById('cfgProxy').value.trim();
+  appState.pollInterval = Math.max(1, parseInt(document.getElementById('cfgInterval').value, 10) || 3);
+  saveState();
+  if (pollTimer) { stopPolling(); togglePolling(); }
+  closeSettingsModal();
+}
+
+function openGameConfigModal() {
+  if (!currentGameId) return;
+  const game = GAMES.find(g => g.id === currentGameId);
+  document.getElementById('cfgGameLogo').value = getGameLogo(game);
+  document.getElementById('cfgGameCustomApi').value = appState.customApis[currentGameId] || '';
+  document.getElementById('gameConfigModal').classList.remove('hidden');
+}
+function closeGameConfigModal() { document.getElementById('gameConfigModal').classList.add('hidden'); }
+function saveGameConfig() {
+  if (!currentGameId) return;
+  const logoVal = document.getElementById('cfgGameLogo').value.trim();
+  const apiVal = document.getElementById('cfgGameCustomApi').value.trim();
+  if (logoVal) appState.customLogos[currentGameId] = logoVal; else delete appState.customLogos[currentGameId];
+  if (apiVal) appState.customApis[currentGameId] = apiVal; else delete appState.customApis[currentGameId];
+  saveState();
+  closeGameConfigModal();
+  openGame(currentGameId);
+}
+
+document.querySelectorAll('#filterTabs .cyber-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterTabs .cyber-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCategory = btn.dataset.cat;
+    renderHub();
+  });
+});
+
+function updateClock() {
+  const now = new Date();
+  const str = now.toLocaleTimeString('vi-VN', { hour12: false });
+  const h = now.getHours();
+  const chip = document.getElementById('clockChip');
+  if (h >= 0 && h < 5) {
+    chip.classList.add('warn-time');
+    document.getElementById('liveClock').textContent = `${str} [0H-5H KHÓA]`;
+  } else {
+    chip.classList.remove('warn-time');
+    document.getElementById('liveClock').textContent = `${str} // ONLINE`;
+  }
+}
+setInterval(updateClock, 1000);
+updateClock();
+renderHub();
+</script>
+</body>
+</html>
